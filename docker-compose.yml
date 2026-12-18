@@ -1,9 +1,16 @@
 # CPIS - Crane & Plush Inventory System
 # CS3338 Final Project, Group 2
 #
-# web - React frontend, served by NGINX (also forwards /api requests to the backend)
-# api - Node.js + Express backend
-# db  - PostgreSQL database
+# frontend - React app, served by NGINX (also forwards /api requests to the backend)
+# backend  - Node.js + Express API
+# db       - PostgreSQL database
+#
+# Snapshot history (services are only changed when needed):
+#   S1 (Start)        - first version: frontend, backend, db, one network, two volumes
+#   S2 (Checkpoint 1) - reviewed; no service changes (new npm packages only: multer)
+#   S3 (Checkpoint 2) - reviewed; no service changes (new npm packages only: recharts,
+#                       html5-qrcode, json2csv)
+#   S4 (Final)        - reviewed; final version, same three services
 #
 # Run: copy .env.example to .env, fill in the passwords, then
 #      docker compose up -d --build   and open http://localhost:8080

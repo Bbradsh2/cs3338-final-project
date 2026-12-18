@@ -213,6 +213,20 @@ All routes are under \texttt{/api} and return JSON. Every write is logged to the
   \item \texttt{depends\_on} starts \texttt{db} first, then \texttt{backend}, then \texttt{frontend}.
 \end{itemize}
 
+\subsection{Docker review by snapshot}
+The Docker setup is only changed when needed. At each snapshot the team checked the services and dependencies:
+
+\noindent\begin{tabularx}{\textwidth}{@{}l L@{}}
+\toprule
+\textbf{Snapshot} & \textbf{Docker result} \\
+\midrule
+S1 (Start) & First \texttt{docker-compose.yml}: \texttt{frontend}, \texttt{backend}, \texttt{db}, \texttt{app-network}, two volumes. \\
+S2 (Checkpoint 1) & Reviewed. No service changes; added \texttt{multer} to the backend packages. \\
+S3 (Checkpoint 2) & Reviewed. No service changes; added \texttt{recharts}, \texttt{html5-qrcode} and \texttt{json2csv}. \\
+S4 (Final) & Reviewed. Final configuration, same three services. \\
+\bottomrule
+\end{tabularx}
+
 % ------------------------------------------------------------------ 7
 \section{Packages, Dependencies and Libraries}
 \subsection{Frontend container}

@@ -42,6 +42,18 @@
   {\large Fall 2026\par}
 \end{titlepage}
 
+\section*{Revision History}
+\begin{tabularx}{\textwidth}{@{}l l L@{}}
+\toprule
+\textbf{Version} & \textbf{Snapshot} & \textbf{Changes} \\
+\midrule
+1.0 & Snapshot 1 (Start) & First manual: what CPIS is, how to install and run it, sign-in, roles, prizes, storage and machines. \\
+2.0 & Snapshot 2 (Checkpoint 1) & Added suppliers, receiving shipments and the activity log. \\
+3.0 & Snapshot 3 (Checkpoint 2) & Added reports, low-stock alerts, barcode scanning and CSV export. \\
+4.0 & Snapshot 4 (Final) & Final review of all steps, troubleshooting section, final links. \\
+\bottomrule
+\end{tabularx}
+
 \tableofcontents
 \clearpage
 
@@ -52,7 +64,8 @@
 Jira board & \url{\jiralink} \\
 GitHub repository & \url{\repolink} \\
 Design Specification & \texttt{docs/Design\_Spec/design\_spec.tex} \\
-Software Design Document & \texttt{docs/Software\_Design\_Document/SDD.tex} \\
+Software Design Document & \texttt{docs/Software\_Design\_Document/} \\
+Software Requirements Specification & \texttt{docs/Software\_Requirement\_Specification/} \\
 Docker Compose file & \texttt{docker-compose.yml} (repository root) \\
 \bottomrule
 \end{tabularx}
@@ -79,7 +92,7 @@ The Crane \& Plush Inventory System (CPIS) is a web application for arcades. It 
 1 -- Start & Set up the base framework (React, Express, PostgreSQL, Docker). Sign-in with four roles (Admin, Manager, Technician, Viewer). Prize catalog with SKU, barcode and categories. Storage inventory by bin. Crane machines with restock and removal. \\
 2 -- Checkpoint 1 & Suppliers and shipments; receive shipments into storage; activity log of every change. \\
 3 -- Checkpoint 2 & Reports dashboard, low-stock alerts, barcode/QR scanning with the device camera, CSV export. \\
-4 -- Due date & Security hardening, full test pass in TestRail, final documents, future work list. \\
+4 -- Due date & Full test pass in TestRail, final documents, future work list. \\
 \bottomrule
 \end{tabularx}
 
