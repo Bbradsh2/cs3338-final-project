@@ -4,23 +4,23 @@
 **Full user manual:** [`README.tex`](README.tex)
 
 ## Project Description
-CPIS is an inventory tracking website for an arcade. It tracks prizes inside crane machines, storage inventory, shipments, item identifiers (SKU and barcode), categories, user permissions and activity logs.
+CPIS is an inventory tracking website for an arcade. It tracks prizes, crane machines, storage locations and inventory quantities, incoming shipments, transfers between locations, user accounts and permissions, and an activity log of every change.
 
 **Tech stack:** React (Vite) served by NGINX, Node.js + Express, PostgreSQL 16, Docker Compose. Testing with Jest/Playwright, tracked in TestRail.
 
 ## Objectives (by Snapshot)
 | Snapshot | Objective |
 |---|---|
-| 1 - Start | Base framework (React, Express, PostgreSQL, Docker). Sign-in with four roles (Admin, Manager, Technician, Viewer). Prize catalog with SKU, barcode and categories. Storage inventory. Crane machines with restock and prizes won. |
-| 2 - Checkpoint 1 | Suppliers and shipments, receiving shipments into storage, activity log. |
-| 3 - Checkpoint 2 | Reports dashboard, low-stock alerts, barcode scanning, CSV export. |
-| 4 - Due date | Full test pass in TestRail, final documents, future work. |
+| 1 - Core Inventory System | Requirements and architecture. Register and manage prizes, crane machines, storage locations and inventory quantities. |
+| 2 - Inventory Operations and Shipment Tracking | Register shipments (storage updates automatically), transfer prizes between locations, update counts with date and time, inventory history. |
+| 3 - User Management, Security and Activity Logging | Login and logout, user accounts, roles and permissions, activity log. |
+| 4 - System Refinement and Future Work | Review the whole system, quality and security; finish the documents; future work. No new features. |
 
 ## Goals and Why It Matters
-- **Know what is in each machine.** Paper counts go out of date fast. CPIS updates storage and machine counts together on every restock.
-- **Stop prizes from going missing.** Every change is tied to a user and saved in the activity log.
-- **Re-order on time.** Low-stock alerts and reports show what is running out before machines go empty.
-- **Control prize cost.** Seeing how many prizes each machine pays out helps managers set machines fairly.
+- **Know what is in each machine.** Paper counts go out of date fast. CPIS shows every prize's quantity in every location, plus the total.
+- **Keep counts correct.** Shipments add to storage automatically, and transfers take from one place and add to the other.
+- **Stop prizes from going missing.** Every change is saved with the date, time and user.
+- **Control who can do what.** Accounts and roles limit what each user can change.
 
 ## Installation
 Requirements: Git and Docker Desktop.
@@ -32,7 +32,7 @@ cp .env.example .env        # then set the passwords in .env
 docker compose up -d --build
 ```
 
-Open http://localhost:8080 and sign in with the starter admin account (`admin@cpis.local` / `admin`). Change that password right away.
+Open http://localhost:8080 and sign in with the administrator account the team set up.
 
 Stop with `docker compose down` (data is kept). `docker compose down -v` also deletes the data.
 
