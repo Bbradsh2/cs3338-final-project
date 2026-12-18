@@ -1,6 +1,6 @@
 # CS3338 Final Project: Crane & Plush Inventory System (CPIS)
 
-**Jira board:** TODO: add Jira link
+**Jira board:** https://cs-3338-group-2.atlassian.net/jira/software/projects/CPIS/boards/73/backlog
 **Full user manual:** [`README.tex`](README.tex)
 
 ## Project Description
