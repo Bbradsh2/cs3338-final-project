@@ -1,0 +1,4 @@
+Project: Crane / Plush Inventory System (CPIS)
+
+Jira Project:
+https://cs-3338-group-2.atlassian.net/jira/software/projects/CPIS/boards/73/backlog
