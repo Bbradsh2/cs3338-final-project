@@ -48,147 +48,124 @@
 % ------------------------------------------------------------------ Versions
 \section*{Revision History}
 \addcontentsline{toc}{section}{Revision History}
-\begin{tabularx}{\textwidth}{@{}l l L@{}}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{4cm} L@{}}
 \toprule
 \textbf{Version} & \textbf{Snapshot} & \textbf{Changes} \\
 \midrule
-1.0 & Snapshot 1 (Start) & Base stack chosen. Pages: Login, Dashboard, Prize Catalog, Categories, Storage Inventory, Machines, Machine Detail, Users \& Permissions. Services: frontend, backend, db. \\
-2.0 & Snapshot 2 (Checkpoint 1) & Added Shipments, Receive Shipment, Suppliers and Activity Log pages; audit-log middleware; \texttt{multer} for prize photos. \\
-3.0 & Snapshot 3 (Checkpoint 2) & Added Reports dashboard, low-stock alerts, barcode/QR scanning and CSV export (\texttt{recharts}, \texttt{html5-qrcode}, \texttt{json2csv}). \\
-4.0 & Snapshot 4 (Final) & Final testing, final dependency list, future work list. \\
+1.0 & Snapshot 1 (Core Inventory System) & Stack, frameworks, database, libraries and Docker services chosen (CPIS-6). Screens for prizes, crane machines, storage locations and inventory quantities (CPIS-7, 8, 9). \\
+2.0 & Snapshot 2 (Inventory Operations and Shipment Tracking) & Added shipment form, transfer controls, inventory count updates and the inventory history view (CPIS-15, 17, 18). Reviewed transaction support in the stack. \\
+3.0 & Snapshot 3 (User Management, Security and Activity Logging) & Added login, user administration, role/permission management and the activity log view; chose JWT + bcrypt for authentication (CPIS-24, 25, 26). \\
+4.0 & Snapshot 4 (System Refinement and Future Work) & Final review of screens, tools, packages and Docker configuration; aligned with README and \texttt{docker-compose.yml}; future work (CPIS-31, 32, 33). No new features. \\
 \bottomrule
 \end{tabularx}
 
 % ------------------------------------------------------------------ 1
 \section{Overview}
-CPIS is a web application that lets an arcade track every prize it owns: what is inside each crane machine, what is in the back-room storage, what is on the way from suppliers, and who changed what. It replaces paper count sheets and spreadsheets with one shared system that works on a desktop or a phone browser.
+CPIS is a web application that lets an arcade track its prizes: which prizes it has, how many are in each storage location and each crane machine, what arrives in shipments, and who changed what. It replaces paper count sheets and spreadsheets with one shared system.
 
-This document breaks down every page, part and tool of CPIS and lists every package, dependency and library that goes into its Docker containers. The matching \texttt{docker-compose.yml} is in the root of the repository.
+This document lists the screens, tools, packages and libraries of CPIS and the services in its Docker setup. It follows the Jira plan for the four snapshots. The matching \texttt{docker-compose.yml} is in the root of the repository.
 
 \subsection{Technology summary}
 \begin{tabularx}{\textwidth}{@{}l L@{}}
 \toprule
 \textbf{Layer} & \textbf{Choice} \\
 \midrule
-Frontend & React 18 (JavaScript), built with Vite, Material UI components \\
+Frontend & React (JavaScript), built with Vite, Material UI components \\
 Web server & NGINX: serves the built frontend and forwards \texttt{/api} requests to the backend \\
-Backend & Node.js 22 LTS + Express 4 REST API \\
+Backend & Node.js 22 + Express REST API \\
 Database & PostgreSQL 16 (\texttt{pg} driver) \\
-Authentication & JSON Web Tokens (JWT) + bcrypt password hashing, role-based permissions \\
+Authentication (S3) & JSON Web Tokens (JWT) + bcrypt password hashing \\
 Containers & Docker + Docker Compose (3 services, 1 network, 2 volumes) \\
-Testing & Jest + Supertest (API), Playwright (end-to-end); cases tracked in TestRail \\
-Project tools & GitHub (code and documents), Jira (sprints, tasks, bugs), TestRail (test runs), \LaTeX{} (documents) \\
+Testing & Jest + Supertest (API), Playwright (end-to-end); cases and simulated results in TestRail \\
+Project tools & GitHub (code and documents), Jira (sprints, stories, bugs), TestRail (test runs), \LaTeX{} (documents) \\
 \bottomrule
 \end{tabularx}
 
 \subsection{Why this stack}
 \begin{itemize}
-  \item \textbf{React:} the inventory screens are mostly tables and forms that update often; React components let us build them once and reuse them on every page.
-  \item \textbf{Express:} small and well known; every feature is a plain REST route that is easy to test with Supertest and to document for TestRail.
-  \item \textbf{PostgreSQL:} inventory needs exact counts and transactions (moving 10 plushies from storage into a machine must change both numbers or neither). A relational database fits this better than a document store.
-  \item \textbf{NGINX + Docker Compose:} one command starts the whole system the same way on every teammate's computer and on a server.
+  \item \textbf{React:} the screens are mostly tables and forms; React components let us build them once and reuse them.
+  \item \textbf{Express:} small and well known; every feature is a plain REST route that is easy to test.
+  \item \textbf{PostgreSQL:} inventory needs exact counts and transactions. A transfer of 10 prizes must take 10 from one location and add 10 to the other, or change nothing.
+  \item \textbf{NGINX + Docker Compose:} one command starts the whole system the same way on every computer.
 \end{itemize}
 
 % ------------------------------------------------------------------ 2
-\section{User Roles and Permissions}
-\begin{tabularx}{\textwidth}{@{}l L@{}}
-\toprule
-\textbf{Role} & \textbf{Can do} \\
-\midrule
-Admin & Everything, including managing users, roles and categories, and deleting records. \\
-Manager & Create and edit prizes, machines, suppliers and shipments; receive shipments; adjust stock; view reports and the activity log. \\
-Technician (floor staff) & View prizes and machines; restock a machine from storage; record prizes removed from a machine; scan barcodes. \\
-Viewer & Read-only access to inventory, machines and reports. \\
-\bottomrule
-\end{tabularx}
-\medskip
+\section{Screen Breakdown (Frontend)}
+Each screen is a React page. Login and access control are added in Snapshot 3.
 
-Permissions are checked on the server for every request (\texttt{requireRole} middleware), not only hidden in the UI.
+\begin{longtable}{@{}p{3.6cm} p{1.2cm} p{1.9cm} p{7.9cm}@{}}
+\toprule
+\textbf{Screen} & \textbf{Snap.} & \textbf{Jira} & \textbf{What it does} \\
+\midrule
+\endhead
+Prizes & S1 & CPIS-7 & Register, view and update prizes; organize them by category. Each prize has a unique identifier, category, price, brand, importance and current popularity. Missing information, duplicate identifiers and invalid prices are rejected. \\
+Crane Machines & S1 & CPIS-8 & Register, view, update and categorize crane machines, each with a unique identifier. Missing information and duplicate identifiers are rejected. \\
+Machine Detail & S1 & CPIS-8 & Prizes and current quantities inside one crane machine. \\
+Storage Locations & S1 & CPIS-9 & Register and view storage locations. \\
+Inventory & S1 & CPIS-9 & Record initial prize quantities at storage locations and cranes; view quantities by prize and by location; show the total of each prize across all locations. Negative or invalid quantities are rejected. \\
+Shipments & S2 & CPIS-15 & Register and view incoming shipments: arrival date, prizes received, quantities and destination storage location. Saving a shipment adds the quantities to that storage location. \\
+Transfer & S2 & CPIS-17 & Choose a prize, source location, destination location and quantity. Subtracts from the source and adds to the destination. Rejects quantities larger than what is available, invalid quantities and transfers to the same location. \\
+Update Counts & S2 & CPIS-18 & Change a prize quantity at a storage location or crane. Shows the date and time of the last update. \\
+Inventory History & S2 & CPIS-17, 18 & Every transfer and count update with the previous and new quantity and the date and time. \\
+Login / Logout & S3 & CPIS-24 & Sign in with valid credentials and sign out. Wrong credentials are rejected; protected screens need a signed-in user. \\
+Users & S3 & CPIS-24 & Authorized users create, view and update accounts, each with a unique identifier. \\
+Roles \& Permissions & S3 & CPIS-25 & Administrators assign and update roles. Users only see and use what their role allows. \\
+Activity Log & S3 & CPIS-26 & Changes to prizes, cranes, inventory and user accounts, each with the user, action, affected record, date and time. Read-only; nobody can edit or delete entries. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Roles}
+Jira leaves the exact roles and permissions as a team decision (TBD). The design needs at least an \textbf{administrator} role, which manages users and assigns roles, and one or more limited roles that cannot manage users or change permissions. Permissions are checked on the server for every request, not only hidden in the screens.
 
 % ------------------------------------------------------------------ 3
-\section{Page Breakdown (Frontend)}
-Every page is a React route. All pages except Login require a signed-in user.
-
-\begin{longtable}{@{}p{3.4cm} p{1.7cm} p{9.6cm}@{}}
-\toprule
-\textbf{Page / route} & \textbf{Added} & \textbf{What it does} \\
-\midrule
-\endhead
-Login \newline \texttt{/login} & S1 & Email and password form. On success stores the JWT in memory and redirects to the Dashboard. Locks for 15 minutes after 5 failed attempts. \\
-Dashboard \newline \texttt{/} & S1 & Summary cards: total prizes in storage, total prizes in machines, machines below their fill level, shipments arriving this week. Quick links to restock and receive. \\
-Prize Catalog \newline \texttt{/prizes} & S1 & Searchable, filterable table of every prize (SKU, barcode, name, category, size, unit cost, storage qty, machine qty). Add / edit / archive prize. \\
-Prize Detail \newline \texttt{/prizes/:id} & S1 & All fields of one prize, its photo, where it is stocked (bins and machines) and its movement history. \\
-Categories \newline \texttt{/categories} & S1 & Create and rename categories and sub-categories (e.g.\ Plush $\rightarrow$ Small Plush). \\
-Storage Inventory \newline \texttt{/storage} & S1 & Stock per storage bin. Adjust a count (with required reason), move stock between bins. \\
-Machines \newline \texttt{/machines} & S1 & List of crane machines with code (e.g.\ CM-01), floor zone, capacity, current fill \% and status (Active, Out of Service). \\
-Machine Detail \newline \texttt{/machines/:id} & S1 & Prizes currently inside the machine. ``Restock'' moves prizes from a storage bin into the machine in one transaction; ``Remove'' records prizes won or taken out. \\
-Users \& Permissions \newline \texttt{/users} & S1 & Admin only. Invite users, set role, deactivate accounts, reset passwords. \\
-Suppliers \newline \texttt{/suppliers} & S2 & Supplier name, contact info and the prizes they supply. \\
-Shipments \newline \texttt{/shipments} & S2 & Purchase orders with status (Ordered, In Transit, Partially Received, Received, Cancelled), supplier, tracking number and expected date. \\
-Receive Shipment \newline \texttt{/shipments/:id/} \newline \texttt{receive} & S2 & Enter or scan the quantity received for each line; received stock is added to a chosen storage bin; differences are flagged. \\
-Activity Log \newline \texttt{/activity} & S2 & Read-only audit trail: who did what, when, and the before/after values. Filter by user, date, prize or machine. \\
-Reports \newline \texttt{/reports} & S3 & Charts and tables: stock value, fastest-moving prizes, machine payout (prizes removed per machine per week), low-stock list. Export any table to CSV. \\
-Scanner \newline \texttt{/scan} & S3 & Uses the phone or laptop camera to read a prize barcode / QR code and jump to that prize, or add it to a restock or receive form. \\
-Profile \newline \texttt{/profile} & S1 & Change own password and display name. \\
-\bottomrule
-\end{longtable}
-
-% ------------------------------------------------------------------ 4
 \section{Backend Breakdown (REST API)}
-All routes are under \texttt{/api} and return JSON. Every write is logged to the activity log (S2+).
+All routes are under \texttt{/api} and return JSON.
 
-\begin{longtable}{@{}p{5.4cm} p{1.4cm} p{7.9cm}@{}}
+\begin{longtable}{@{}p{6.2cm} p{1.2cm} p{7.3cm}@{}}
 \toprule
-\textbf{Route} & \textbf{Roles} & \textbf{Purpose} \\
+\textbf{Route} & \textbf{Snap.} & \textbf{Purpose} \\
 \midrule
 \endhead
-\texttt{POST /auth/login} & all & Check password (bcrypt), return JWT. \\
-\texttt{GET /auth/me} & all & Current user and role. \\
-\texttt{GET|POST /prizes}, \texttt{GET|PUT|DELETE /prizes/:id} & M, A & Prize catalog (DELETE = archive). \\
-\texttt{GET|POST /categories}, \texttt{PUT /categories/:id} & A & Categories. \\
-\texttt{GET /storage}, \texttt{POST /storage/adjust}, \texttt{POST /storage/move} & M, A & Storage counts and adjustments. \\
-\texttt{GET|POST /machines}, \texttt{GET|PUT /machines/:id} & M, A & Machines. \\
-\texttt{POST /machines/:id/restock} & T, M, A & Move stock from a bin into a machine (one DB transaction). \\
-\texttt{POST /machines/:id/remove} & T, M, A & Record prizes won or removed. \\
-\texttt{GET|POST /users}, \texttt{PUT /users/:id} & A & User and role management. \\
-\texttt{GET|POST /suppliers}, \texttt{PUT /suppliers/:id} & M, A & Suppliers (S2). \\
-\texttt{GET|POST /shipments}, \texttt{PUT /shipments/:id} & M, A & Shipments (S2). \\
-\texttt{POST /shipments/:id/receive} & M, A & Receive lines into storage (S2). \\
-\texttt{GET /activity} & M, A & Activity log with filters (S2). \\
-\texttt{GET /reports/:name}, \texttt{GET /reports/:name.csv} & V, M, A & Report data and CSV export (S3). \\
-\texttt{GET /prizes/lookup?code=} & all & Find a prize by barcode / QR value (S3). \\
+\texttt{GET|POST /prizes}, \texttt{GET|PUT /prizes/:id} & S1 & Prizes \\
+\texttt{GET|POST /cranes}, \texttt{GET|PUT /cranes/:id} & S1 & Crane machines and their contents \\
+\texttt{GET|POST /locations} & S1 & Storage locations \\
+\texttt{GET /inventory}, \texttt{POST /inventory} & S1 & Quantities by prize and location, totals, initial quantities \\
+\texttt{GET|POST /shipments} & S2 & Register and view shipments (updates storage inventory) \\
+\texttt{POST /inventory/transfer} & S2 & Transfer between locations (one database transaction) \\
+\texttt{PUT /inventory/:id} & S2 & Update a count; saves previous and new quantity and the time \\
+\texttt{GET /inventory/history} & S2 & Inventory operation history \\
+\texttt{POST /auth/login}, \texttt{POST /auth/logout} & S3 & Sign in (returns a JWT) and sign out \\
+\texttt{GET|POST /users}, \texttt{PUT /users/:id} & S3 & User accounts and roles (administrator only) \\
+\texttt{GET /activity} & S3 & Activity log (view only) \\
 \bottomrule
 \end{longtable}
-\noindent Roles: A = Admin, M = Manager, T = Technician, V = Viewer.
 
-\subsection{Backend modules}
+\subsection{Backend folders}
 \begin{itemize}
-  \item \textbf{routes/} one file per resource (prizes, machines, storage, shipments, \dots).
-  \item \textbf{middleware/} \texttt{authenticate} (verifies JWT), \texttt{requireRole}, \texttt{auditLog}, error handler.
-  \item \textbf{db/} \texttt{init.sql} that creates the tables, plus seed data (first admin account, sample categories).
-  \item \textbf{services/} business rules, e.g.\ \texttt{inventoryService.restock()} which checks there is enough stock in the bin and updates bin and machine counts in one transaction.
-  \item \textbf{logs/} Winston writes \texttt{error.log}, \texttt{debug.log} and \texttt{access.log} to \texttt{src/logs} (mounted from the host; ignored by Git).
+  \item \textbf{routes/} one file per resource (prizes, cranes, locations, inventory, shipments, users).
+  \item \textbf{middleware/} (S3) check the JWT, check the user's role, and write the activity log.
+  \item \textbf{db/} \texttt{init.sql} that creates the tables.
+  \item \textbf{logs/} error and access logs in \texttt{src/logs} (ignored by Git).
 \end{itemize}
 
-% ------------------------------------------------------------------ 5
+% ------------------------------------------------------------------ 4
 \section{Database Breakdown}
-\begin{longtable}{@{}p{3.3cm} p{11.4cm}@{}}
+Jira does not fix the exact fields or formats, so the table lists only the information each story needs.
+
+\begin{longtable}{@{}p{3.6cm} p{1.2cm} p{9.9cm}@{}}
 \toprule
-\textbf{Table} & \textbf{Main columns} \\
+\textbf{Table} & \textbf{Snap.} & \textbf{Information kept} \\
 \midrule
 \endhead
-\texttt{users} & id, name, email (unique), password\_hash, role, is\_active, created\_at \\
-\texttt{categories} & id, name, parent\_id (nullable, for sub-categories) \\
-\texttt{prizes} & id, sku (unique), barcode (unique, nullable), name, category\_id, size\_class (S/M/L/XL), unit\_cost, reorder\_level, photo\_path, is\_archived \\
-\texttt{storage\_bins} & id, code (e.g.\ BIN-A3), description \\
-\texttt{storage\_stock} & bin\_id, prize\_id, quantity (CHECK quantity $\ge$ 0) \\
-\texttt{machines} & id, code (e.g.\ CM-01), name, zone, capacity, status \\
-\texttt{machine\_stock} & machine\_id, prize\_id, quantity (CHECK quantity $\ge$ 0) \\
-\texttt{stock\_movements} & id, type (RECEIVE, RESTOCK, REMOVE, ADJUST, MOVE), prize\_id, from/to bin or machine, quantity, reason, user\_id, created\_at \\
-\texttt{suppliers} (S2) & id, name, contact\_name, email, phone \\
-\texttt{shipments} (S2) & id, supplier\_id, status, tracking\_number, ordered\_at, expected\_at, received\_at \\
-\texttt{shipment\_lines} (S2) & shipment\_id, prize\_id, qty\_ordered, qty\_received \\
-\texttt{activity\_log} (S2) & id, user\_id, action, entity, entity\_id, before (JSONB), after (JSONB), ip, created\_at \\
+\texttt{prizes} & S1 & unique identifier, name, category, price, brand, importance, popularity \\
+\texttt{cranes} & S1 & unique identifier, name, category \\
+\texttt{storage\_locations} & S1 & id, name \\
+\texttt{inventory} & S1 & prize, location (storage location or crane), quantity (never negative), last updated date and time \\
+\texttt{shipments} & S2 & id, arrival date, destination storage location \\
+\texttt{shipment\_items} & S2 & shipment, prize, quantity \\
+\texttt{inventory\_history} & S2 & type (shipment, transfer, update), prize, from/to location, previous and new quantity, date and time \\
+\texttt{users} & S3 & unique identifier, name, password hash, role \\
+\texttt{activity\_log} & S3 & user, action, affected record, date and time \\
 \bottomrule
 \end{longtable}
 
@@ -209,7 +186,7 @@ All routes are under \texttt{/api} and return JSON. Every write is logged to the
 \begin{itemize}
   \item One bridge network, \texttt{app-network}, connects all three services.
   \item Volumes: \texttt{db\_data} keeps the database between restarts; \texttt{backend\_node\_modules} keeps installed packages; \texttt{./src/logs} holds the log files.
-  \item Passwords and the JWT secret come from a \texttt{.env} file that is not committed; \texttt{.env.example} shows what to fill in.
+  \item Passwords and the JWT secret (used from S3) come from a \texttt{.env} file that is not committed; \texttt{.env.example} shows what to fill in.
   \item \texttt{depends\_on} starts \texttt{db} first, then \texttt{backend}, then \texttt{frontend}.
 \end{itemize}
 
@@ -220,10 +197,10 @@ The Docker setup is only changed when needed. At each snapshot the team checked 
 \toprule
 \textbf{Snapshot} & \textbf{Docker result} \\
 \midrule
-S1 (Start) & First \texttt{docker-compose.yml}: \texttt{frontend}, \texttt{backend}, \texttt{db}, \texttt{app-network}, two volumes. \\
-S2 (Checkpoint 1) & Reviewed. No service changes; added \texttt{multer} to the backend packages. \\
-S3 (Checkpoint 2) & Reviewed. No service changes; added \texttt{recharts}, \texttt{html5-qrcode} and \texttt{json2csv}. \\
-S4 (Final) & Reviewed. Final configuration, same three services. \\
+S1 & First \texttt{docker-compose.yml}: \texttt{frontend}, \texttt{backend}, \texttt{db}, \texttt{app-network}, two volumes. \\
+S2 & Reviewed. No changes. PostgreSQL already supports the transactions needed for transfers. \\
+S3 & Reviewed. No service changes; backend now uses \texttt{jsonwebtoken} and \texttt{bcrypt} and the \texttt{JWT\_SECRET} setting for login. \\
+S4 & Reviewed. Final configuration, same three services. \\
 \bottomrule
 \end{tabularx}
 
@@ -240,8 +217,6 @@ S4 (Final) & Reviewed. Final configuration, same three services. \\
 \texttt{react-router-dom} & S1 & Page routing \\
 \texttt{@mui/material}, \texttt{@mui/icons-material}, \texttt{@emotion/react}, \texttt{@emotion/styled} & S1 & Material UI components and styling \\
 \texttt{axios} & S1 & HTTP calls to the API \\
-\texttt{recharts} & S3 & Report charts \\
-\texttt{html5-qrcode} & S3 & Camera barcode / QR scanning \\
 \texttt{nginx:alpine} (image) & S1 & Serves the built React files \\
 \bottomrule
 \end{longtable}
@@ -256,11 +231,9 @@ S4 (Final) & Reviewed. Final configuration, same three services. \\
 \texttt{express}, \texttt{body-parser} & S1 & Web framework, reading JSON request bodies \\
 \texttt{cors}, \texttt{dotenv} & S1 & Cross-origin settings, environment variables \\
 \texttt{pg} & S1 & Connects to PostgreSQL and runs queries \\
-\texttt{jsonwebtoken} & S1 & JWT sign-in tokens \\
-\texttt{bcrypt} & S1 & Password hashing \\
-\texttt{winston}, \texttt{morgan} & S1 & Log files and HTTP access log \\
-\texttt{multer} & S2 & Prize photo uploads \\
-\texttt{json2csv} & S3 & CSV export of reports \\
+\texttt{jsonwebtoken} & S3 & JWT sign-in tokens \\
+\texttt{bcrypt} & S3 & Password hashing \\
+\texttt{morgan} & S1 & HTTP access log \\
 \texttt{nodemon} (dev only) & S1 & Auto-restart during development \\
 \bottomrule
 \end{longtable}
@@ -274,36 +247,41 @@ S4 (Final) & Reviewed. Final configuration, same three services. \\
 \textbf{Tool} & \textbf{Used for} \\
 \midrule
 \texttt{jest}, \texttt{supertest} & API unit and route tests \\
-\texttt{@playwright/test} & End-to-end tests of full user flows (login, restock, receive) \\
+\texttt{@playwright/test} & End-to-end tests of full user flows (e.g.\ register a shipment, transfer, login) \\
 Docker Desktop, Docker Compose & Running the stack locally \\
 Jira, TestRail, GitHub, \LaTeX{} & Planning, test management, version control, documents \\
 \bottomrule
 \end{tabularx}
 
-% ------------------------------------------------------------------ 8
+% ------------------------------------------------------------------ 7
 \section{Main Flows}
-\subsection{Restock a machine}
+\subsection{Register a shipment (S2)}
 \begin{enumerate}
-  \item Technician opens Machine Detail (or scans the prize, S3) and picks a prize and a storage bin.
-  \item The API checks the bin has enough stock, then in one database transaction subtracts from \texttt{storage\_stock}, adds to \texttt{machine\_stock} and writes a \texttt{RESTOCK} row to \texttt{stock\_movements}.
-  \item The activity log records the user, time and before/after counts.
+  \item The user enters the arrival date, the prizes and quantities, and the destination storage location.
+  \item The backend checks the information, saves the shipment and adds the quantities to that location. Example: 20 units + a shipment of 10 = 30.
+  \item The change is saved in the inventory history.
 \end{enumerate}
 
-\subsection{Receive a shipment (S2)}
+\subsection{Transfer prizes (S2)}
 \begin{enumerate}
-  \item Manager opens the shipment and enters (or scans) the quantity received per line.
-  \item Received stock is added to the chosen bin; the shipment becomes Received or Partially Received.
-  \item Any line where received $\neq$ ordered is flagged on the Dashboard.
+  \item The user picks a prize, a source location, a destination location and a quantity.
+  \item The backend rejects the transfer if the quantity is more than what is available (e.g.\ 15 when only 10 are there) or the two locations are the same.
+  \item Otherwise, in one database transaction it subtracts from the source and adds to the destination. The total stays the same, and the transfer is saved in the inventory history.
 \end{enumerate}
 
-% ------------------------------------------------------------------ 9
-\section{Future Work}
+\subsection{Log in (S3)}
+\begin{enumerate}
+  \item The user enters a username and password. The backend checks the password with bcrypt.
+  \item If it is correct, the backend returns a JWT; every later request sends it, and the backend checks the user's role before doing anything.
+  \item A wrong password returns an error and the protected screens stay locked.
+\end{enumerate}
+
+% ------------------------------------------------------------------ 8
+\section{Limitations and Future Work}
 \begin{itemize}
-  \item Native mobile app for faster scanning on the floor.
-  \item Support for several arcade locations with transfers between them.
-  \item Reading prize payouts automatically from connected crane machines (telemetry) instead of manual entry.
-  \item Automatic re-order suggestions sent to suppliers when stock drops below the reorder level.
-  \item Point-of-sale integration to compare revenue per machine with prize cost.
+  \item The final list of roles and permissions is still a team decision.
+  \item Test results in TestRail are simulated, based on the expected behavior in Jira.
+  \item Possible future features: barcode scanning, reports and low-stock alerts, supplier records and re-ordering, CSV export, and a mobile app for floor staff.
 \end{itemize}
 
 \end{document}

@@ -6,11 +6,10 @@
 # db       - PostgreSQL database
 #
 # Snapshot history (services are only changed when needed):
-#   S1 (Start)        - first version: frontend, backend, db, one network, two volumes
-#   S2 (Checkpoint 1) - reviewed; no service changes (new npm packages only: multer)
-#   S3 (Checkpoint 2) - reviewed; no service changes (new npm packages only: recharts,
-#                       html5-qrcode, json2csv)
-#   S4 (Final)        - reviewed; final version, same three services
+#   S1 - first version: frontend, backend, db, one network, two volumes
+#   S2 - reviewed; no changes (PostgreSQL already handles transfer transactions)
+#   S3 - reviewed; no service changes (backend adds jsonwebtoken + bcrypt for login)
+#   S4 - reviewed; final version, same three services
 #
 # Run: copy .env.example to .env, fill in the passwords, then
 #      docker compose up -d --build   and open http://localhost:8080

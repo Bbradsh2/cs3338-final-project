@@ -46,10 +46,10 @@
 \toprule
 \textbf{Version} & \textbf{Snapshot} & \textbf{Changes} \\
 \midrule
-1.0 & Snapshot 1 (Start) & First manual: what CPIS is, how to install and run it, sign-in, roles, prizes, storage and machines. \\
-2.0 & Snapshot 2 (Checkpoint 1) & Added suppliers, receiving shipments and the activity log. \\
-3.0 & Snapshot 3 (Checkpoint 2) & Added reports, low-stock alerts, barcode scanning and CSV export. \\
-4.0 & Snapshot 4 (Final) & Final review of all steps, troubleshooting section, final links. \\
+1.0 & Snapshot 1 & First manual: what CPIS is, how to install and run it, prizes, crane machines, storage locations and inventory quantities. \\
+2.0 & Snapshot 2 & Added registering shipments, transferring prizes, updating counts and the inventory history. \\
+3.0 & Snapshot 3 & Added login and logout, user accounts, roles and permissions, and the activity log. \\
+4.0 & Snapshot 4 & Final review of all steps, troubleshooting, final links. No new features. \\
 \bottomrule
 \end{tabularx}
 
@@ -71,27 +71,27 @@ Docker Compose file & \texttt{docker-compose.yml} (repository root) \\
 
 % ------------------------------------------------------------------
 \section{What CPIS Is}
-The Crane \& Plush Inventory System (CPIS) is a web application for arcades. It tracks every prize from the moment a supplier ships it, through the back-room storage, into a crane machine and out as a win. It manages prize identifiers and categories, storage inventory, crane-machine contents, shipments, user permissions and activity logs.
+The Crane \& Plush Inventory System (CPIS) is a web application for arcades. It keeps track of every prize: its details, how many are in each storage location and each crane machine, shipments that arrive, transfers between locations, and who made each change.
 
 % ------------------------------------------------------------------
 \section{Why It Matters}
 \begin{itemize}
-  \item \textbf{Staff do not know what is in each machine.} Counts on paper or in spreadsheets go out of date within a day. CPIS updates storage and machine counts together every time someone restocks.
-  \item \textbf{Prizes disappear without a record.} Every change in CPIS is tied to a user and saved in the activity log.
-  \item \textbf{Re-orders happen too late.} Low-stock alerts and reports show what is running out before machines go empty.
-  \item \textbf{Prizes cost money.} Knowing how many prizes each machine pays out helps managers set machines fairly and control prize cost.
+  \item \textbf{Staff do not know what is in each machine.} Paper counts go out of date fast. CPIS shows the quantity of every prize in every location and the total.
+  \item \textbf{Counts must stay correct.} Shipments add to storage automatically, and transfers take from one place and add to the other, so the totals stay right.
+  \item \textbf{Prizes disappear without a record.} Every change is saved with the date and time, and from Snapshot 3 with the user who made it.
+  \item \textbf{Not everyone should change everything.} Accounts and roles control who can do what.
 \end{itemize}
 
 % ------------------------------------------------------------------
 \section{Objectives}
-\begin{tabularx}{\textwidth}{@{}l L@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm} L@{}}
 \toprule
 \textbf{Snapshot} & \textbf{Objective} \\
 \midrule
-1 -- Start & Set up the base framework (React, Express, PostgreSQL, Docker). Sign-in with four roles (Admin, Manager, Technician, Viewer). Prize catalog with SKU, barcode and categories. Storage inventory by bin. Crane machines with restock and removal. \\
-2 -- Checkpoint 1 & Suppliers and shipments; receive shipments into storage; activity log of every change. \\
-3 -- Checkpoint 2 & Reports dashboard, low-stock alerts, barcode/QR scanning with the device camera, CSV export. \\
-4 -- Due date & Full test pass in TestRail, final documents, future work list. \\
+1 -- Core Inventory System & Requirements and architecture. Register and manage prizes, crane machines, storage locations and inventory quantities. \\
+2 -- Inventory Operations and Shipment Tracking & Register shipments (updates storage automatically), transfer prizes between locations, update counts with date and time, inventory history. \\
+3 -- User Management, Security and Activity Logging & Login and logout, user accounts, roles and permissions, activity log. \\
+4 -- System Refinement and Future Work & Review the whole system, quality and security; finish the documents; future work. No new features. \\
 \bottomrule
 \end{tabularx}
 
@@ -119,7 +119,7 @@ cp .env.example .env
 \begin{verbatim}
 docker compose up -d --build
 \end{verbatim}
-  \item Open \url{http://localhost:8080} and sign in with the starter admin account (\texttt{admin@cpis.local} / \texttt{admin}). Change this password right away on the Profile page.
+  \item Open \url{http://localhost:8080} and sign in with the administrator account the team set up.
   \item To stop CPIS: \texttt{docker compose down}. Your data stays in the \texttt{db\_data} volume. To delete all data as well: \texttt{docker compose down -v}.
 \end{enumerate}
 
@@ -129,26 +129,19 @@ When CPIS is deployed for an arcade, staff only need the arcade's web address an
 % ------------------------------------------------------------------
 \section{Using CPIS}
 \subsection{Roles}
-\begin{tabularx}{\textwidth}{@{}l L@{}}
-\toprule
-Admin & Everything, including users, roles and categories. \\
-Manager & Prizes, machines, suppliers, shipments, stock adjustments, reports, activity log. \\
-Technician & Look up prizes and machines, restock machines, record prizes won, scan barcodes. \\
-Viewer & Read-only. \\
-\bottomrule
-\end{tabularx}
+Each account has a role. An administrator manages users and assigns roles; other roles can only use the screens their role allows. The exact list of roles is decided by the team.
 
 \subsection{Common tasks}
 \begin{description}[style=nextline,leftmargin=1.4em]
-  \item[Add a prize] Prize Catalog $\rightarrow$ Add Prize. Enter name, SKU, barcode (optional), category, size, unit cost and reorder level.
-  \item[Restock a machine] Machines $\rightarrow$ choose the machine $\rightarrow$ Restock. Pick the prize, the storage bin and the quantity. Storage and machine counts both update.
-  \item[Record prizes won] Machine Detail $\rightarrow$ Remove. Enter how many of each prize left the machine.
-  \item[Adjust a storage count] Storage Inventory $\rightarrow$ Adjust. A reason is required and the change is logged.
-  \item[Receive a shipment] Shipments $\rightarrow$ choose the order $\rightarrow$ Receive. Enter or scan the quantities and choose the bin. Differences from the order are flagged.
-  \item[Find a prize fast] Scanner $\rightarrow$ allow camera access $\rightarrow$ point at the tag.
-  \item[See history] Activity Log. Filter by user, date, prize or machine.
-  \item[Reports] Reports $\rightarrow$ choose a report $\rightarrow$ Export CSV to download.
-  \item[Manage users (Admin)] Users \& Permissions $\rightarrow$ Add User, set the role, or deactivate an account.
+  \item[Add a prize] Prizes $\rightarrow$ Add. Enter its unique identifier, category, price, brand, importance and popularity.
+  \item[Add a crane machine] Crane Machines $\rightarrow$ Add. Enter its unique identifier and category.
+  \item[Add a storage location] Storage Locations $\rightarrow$ Add.
+  \item[See quantities] Inventory. View by prize or by location, with the total for each prize.
+  \item[Register a shipment] Shipments $\rightarrow$ Add. Enter the arrival date, prizes, quantities and destination storage location. Storage updates automatically.
+  \item[Transfer prizes] Transfer. Pick the prize, from, to and quantity. You cannot move more than is there.
+  \item[Update a count] Inventory $\rightarrow$ Update. The new quantity and the date and time are saved.
+  \item[See history] Inventory History for counts and transfers; Activity Log for every change and who made it.
+  \item[Manage users (administrator)] Users $\rightarrow$ Add or edit a user and set the role.
 \end{description}
 
 % ------------------------------------------------------------------
@@ -159,9 +152,9 @@ Viewer & Read-only. \\
 \midrule
 Backend cannot connect to the database & Check that \texttt{.env} exists and its passwords were set before the first start. To start fresh: \texttt{docker compose down -v}. \\
 Page does not load at port 8080 & Another program uses port 8080. Stop it, or change \texttt{"8080:80"} in \texttt{docker-compose.yml} to another port such as \texttt{"8081:80"}. \\
-``Account locked'' & Five wrong passwords locks sign-in for 15 minutes; an Admin can reset the password. \\
-Camera scanner does nothing & Allow camera access in the browser; scanning needs HTTPS or \texttt{localhost}. \\
-Need logs & Logs are in \texttt{src/logs} (\texttt{error.log}, \texttt{debug.log}, \texttt{access.log}) or run \texttt{docker compose logs backend}. \\
+Cannot log in & Check the username and password. An administrator can update your account. \\
+``Not allowed'' message & Your role does not include that screen. Ask an administrator. \\
+Need logs & Logs are in \texttt{src/logs}, or run \texttt{docker compose logs backend}. \\
 \bottomrule
 \end{tabularx}
 
