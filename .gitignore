@@ -5,3 +5,4 @@ styles.css
 docs/Software_Requirement_Specification/*_v*.docx
 docs/Software_Design_Document/*_v*.docx
 **/README.md
+.env

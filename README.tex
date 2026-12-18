@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=1.5em
+\setlist{nosep,leftmargin=1.4em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{CPIS README / User Manual}
+\rhead{CS3338 Group 2}
+\cfoot{\thepage}
+
+\newcommand{\jiralink}{https://cs-3338-group-2.atlassian.net/jira/software/projects/CPIS/boards/73/backlog}
+\newcommand{\repolink}{https://github.com/Bbradsh2/cs3338-final-project}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{2.5cm}
+  {\Huge\bfseries README / User Manual\par}
+  \vspace{0.6cm}
+  {\LARGE Crane \& Plush Inventory System (CPIS)\par}
+  \vspace{1.5cm}
+  {\large CS3338 Software Engineering Tools -- Final Project\par}
+  {\large Group 2\par}
+  \vspace{1cm}
+  {\large Jira: \url{\jiralink}\par}
+  {\large GitHub: \url{\repolink}\par}
+  \vfill
+  {\large California State University, Los Angeles\par}
+  {\large Fall 2026\par}
+\end{titlepage}
+
+\section*{Revision History}
+\begin{tabularx}{\textwidth}{@{}l l L@{}}
+\toprule
+\textbf{Version} & \textbf{Snapshot} & \textbf{Changes} \\
+\midrule
+1.0 & Snapshot 1 (Start) & First manual: what CPIS is, how to install and run it, sign-in, roles, prizes, storage and machines. \\
+2.0 & Snapshot 2 (Checkpoint 1) & Added suppliers, receiving shipments and the activity log. \\
+3.0 & Snapshot 3 (Checkpoint 2) & Added reports, low-stock alerts, barcode scanning and CSV export. \\
+4.0 & Snapshot 4 (Final) & Final review of all steps, troubleshooting section, final links. \\
+\bottomrule
+\end{tabularx}
+
+\tableofcontents
+\clearpage
+
+% ------------------------------------------------------------------
+\section{Project Links}
+\begin{tabularx}{\textwidth}{@{}l L@{}}
+\toprule
+Jira board & \url{\jiralink} \\
+GitHub repository & \url{\repolink} \\
+Design Specification & \texttt{docs/Design\_Spec/design\_spec.tex} \\
+Software Design Document & \texttt{docs/Software\_Design\_Document/} \\
+Software Requirements Specification & \texttt{docs/Software\_Requirement\_Specification/} \\
+Docker Compose file & \texttt{docker-compose.yml} (repository root) \\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{What CPIS Is}
+The Crane \& Plush Inventory System (CPIS) is a web application for arcades. It tracks every prize from the moment a supplier ships it, through the back-room storage, into a crane machine and out as a win. It manages prize identifiers and categories, storage inventory, crane-machine contents, shipments, user permissions and activity logs.
+
+% ------------------------------------------------------------------
+\section{Why It Matters}
+\begin{itemize}
+  \item \textbf{Staff do not know what is in each machine.} Counts on paper or in spreadsheets go out of date within a day. CPIS updates storage and machine counts together every time someone restocks.
+  \item \textbf{Prizes disappear without a record.} Every change in CPIS is tied to a user and saved in the activity log.
+  \item \textbf{Re-orders happen too late.} Low-stock alerts and reports show what is running out before machines go empty.
+  \item \textbf{Prizes cost money.} Knowing how many prizes each machine pays out helps managers set machines fairly and control prize cost.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Objectives}
+\begin{tabularx}{\textwidth}{@{}l L@{}}
+\toprule
+\textbf{Snapshot} & \textbf{Objective} \\
+\midrule
+1 -- Start & Set up the base framework (React, Express, PostgreSQL, Docker). Sign-in with four roles (Admin, Manager, Technician, Viewer). Prize catalog with SKU, barcode and categories. Storage inventory by bin. Crane machines with restock and removal. \\
+2 -- Checkpoint 1 & Suppliers and shipments; receive shipments into storage; activity log of every change. \\
+3 -- Checkpoint 2 & Reports dashboard, low-stock alerts, barcode/QR scanning with the device camera, CSV export. \\
+4 -- Due date & Full test pass in TestRail, final documents, future work list. \\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{How to Download and Run}
+\subsection{Requirements}
+\begin{itemize}
+  \item Git
+  \item Docker Desktop (includes Docker Compose)
+  \item A modern browser (Chrome, Edge, Firefox or Safari)
+\end{itemize}
+
+\subsection{Steps}
+\begin{enumerate}
+  \item Download the project:
+\begin{verbatim}
+git clone https://github.com/Bbradsh2/cs3338-final-project.git
+cd cs3338-final-project
+\end{verbatim}
+  \item Create your settings file and set the passwords and secret it asks for:
+\begin{verbatim}
+cp .env.example .env
+\end{verbatim}
+  \item Start all three services (frontend, backend, db):
+\begin{verbatim}
+docker compose up -d --build
+\end{verbatim}
+  \item Open \url{http://localhost:8080} and sign in with the starter admin account (\texttt{admin@cpis.local} / \texttt{admin}). Change this password right away on the Profile page.
+  \item To stop CPIS: \texttt{docker compose down}. Your data stays in the \texttt{db\_data} volume. To delete all data as well: \texttt{docker compose down -v}.
+\end{enumerate}
+
+\subsection{Accessing a hosted copy}
+When CPIS is deployed for an arcade, staff only need the arcade's web address and the account an Admin creates for them; nothing has to be installed.
+
+% ------------------------------------------------------------------
+\section{Using CPIS}
+\subsection{Roles}
+\begin{tabularx}{\textwidth}{@{}l L@{}}
+\toprule
+Admin & Everything, including users, roles and categories. \\
+Manager & Prizes, machines, suppliers, shipments, stock adjustments, reports, activity log. \\
+Technician & Look up prizes and machines, restock machines, record prizes won, scan barcodes. \\
+Viewer & Read-only. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Common tasks}
+\begin{description}[style=nextline,leftmargin=1.4em]
+  \item[Add a prize] Prize Catalog $\rightarrow$ Add Prize. Enter name, SKU, barcode (optional), category, size, unit cost and reorder level.
+  \item[Restock a machine] Machines $\rightarrow$ choose the machine $\rightarrow$ Restock. Pick the prize, the storage bin and the quantity. Storage and machine counts both update.
+  \item[Record prizes won] Machine Detail $\rightarrow$ Remove. Enter how many of each prize left the machine.
+  \item[Adjust a storage count] Storage Inventory $\rightarrow$ Adjust. A reason is required and the change is logged.
+  \item[Receive a shipment] Shipments $\rightarrow$ choose the order $\rightarrow$ Receive. Enter or scan the quantities and choose the bin. Differences from the order are flagged.
+  \item[Find a prize fast] Scanner $\rightarrow$ allow camera access $\rightarrow$ point at the tag.
+  \item[See history] Activity Log. Filter by user, date, prize or machine.
+  \item[Reports] Reports $\rightarrow$ choose a report $\rightarrow$ Export CSV to download.
+  \item[Manage users (Admin)] Users \& Permissions $\rightarrow$ Add User, set the role, or deactivate an account.
+\end{description}
+
+% ------------------------------------------------------------------
+\section{Troubleshooting}
+\begin{tabularx}{\textwidth}{@{}l L@{}}
+\toprule
+\textbf{Problem} & \textbf{Fix} \\
+\midrule
+Backend cannot connect to the database & Check that \texttt{.env} exists and its passwords were set before the first start. To start fresh: \texttt{docker compose down -v}. \\
+Page does not load at port 8080 & Another program uses port 8080. Stop it, or change \texttt{"8080:80"} in \texttt{docker-compose.yml} to another port such as \texttt{"8081:80"}. \\
+``Account locked'' & Five wrong passwords locks sign-in for 15 minutes; an Admin can reset the password. \\
+Camera scanner does nothing & Allow camera access in the browser; scanning needs HTTPS or \texttt{localhost}. \\
+Need logs & Logs are in \texttt{src/logs} (\texttt{error.log}, \texttt{debug.log}, \texttt{access.log}) or run \texttt{docker compose logs backend}. \\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{Team}
+CS3338 Group 2, Cal State LA, Fall 2026. Task assignments are on the Jira board.
+
+\end{document}
