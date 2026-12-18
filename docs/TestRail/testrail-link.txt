@@ -1,0 +1,11 @@
+Project: Crane / Plush Inventory System (CPIS)
+
+TestRail Project:
+https://craneplushinventorycs333803finalprojectgroup3.testrail.io/
+
+Test Run Summary Reports:
+- Snapshot 2
+- Snapshot 3
+- Snapshot 4
+
+All test results are simulated for academic project planning purposes.
