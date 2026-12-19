@@ -38,8 +38,6 @@ Stop with `docker compose down` (data is kept). `docker compose down -v` also de
 
 ## Documents
 
-## Documents
-
 | Document | Location |
 |---|---|
 | Software Design Document (SDD) | [SSD](docs/SSD/) |
