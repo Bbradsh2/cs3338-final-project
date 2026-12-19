@@ -1,0 +1,131 @@
+
+
+\documentclass[titlepage]{article}
+
+% Packages
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{geometry}
+
+% Page layout
+\geometry{a4paper, margin=1in}
+
+% Title information
+\title{Crane/Plush Inventory System\\Software Design Document (SSD)}
+\author{Braun Carlson, Brian Bradshaw, Jackson Smith,\\
+Jose Barrera Hernandez, Steven Martinez}
+\date{Version 2.0 \quad \textbar \quad Snapshot 2\\[0.4em]\today}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\maketitle
+\hypersetup{pageanchor=true}
+
+\tableofcontents
+
+\section*{Version History}
+\addcontentsline{toc}{section}{Version History}
+\begin{tabular}{@{}lll@{}}
+\hline
+Version & Snapshot & Description \\
+\hline
+1.0 & 1 & Initial design for core inventory. \\
+2.0 & 2 & Shipment receiving, stock transfers, and count history. \\
+\hline
+\end{tabular}
+
+\section{Introduction}
+The Crane/Plush Inventory System (CPIS) helps arcade staff keep track of prizes in crane machines and storage. Staff can identify similar prizes by their unique IDs and check the recorded quantity at each location without having to inspect every machine. This document describes how Snapshot 2 adds shipment receiving, transfers between locations, and physical count history to the core inventory.
+
+\section{Software Design}
+\subsection{System Architecture}
+Vite builds the React frontend, and NGINX serves it to the browser. The frontend requests inventory data from the Node.js backend through an Express API. The backend reads and writes prize, location, and quantity records in PostgreSQL 16. Docker Compose runs the frontend, backend, and database services together for local development.
+
+The Express backend validates each shipment, transfer, or count confirmation before saving it in a PostgreSQL transaction. Each transaction saves the operation, affected balances, and history together. If validation or a save fails, PostgreSQL rolls back the changes. For a transfer, the backend locks the source balance before checking the available quantity and updating it. The source must already have stock. A receipt or transfer can create a balance at a destination when that prize has no inventory row there.
+
+The test plan uses Jest to check application logic and Playwright to check browser workflows. TestRail tracks test cases and run results. Snapshot 2 checks that receiving increases storage stock (CPIS-19), an oversized transfer leaves both balances as they were (CPIS-20), and confirming a physical count records its timestamp (CPIS-21). 
+
+\subsection{Inventory Data}
+\begin{description}
+\item[Prize] Stores a unique prize ID, a name, and a category.
+\item[Location] Stores a unique location ID, a name, and a type.  A location can be a crane or a storage area. Cranes also have a category.
+\item[Inventory] Stores one quantity for each prize and location pair. Quantities are whole numbers of zero or more.
+\item[Shipment] Records the arrival date and destination storage location. Each shipment has one or more lines containing a prize ID and received quantity.
+\item[Inventory Change] Records the affected prize and location, operation type, previous and new quantities, and the time the system recorded the operation. A receipt entry references its shipment. Both sides of a transfer share an operation ID so the history can show them together.
+\end{description}
+
+\noindent Each inventory row links one prize to one location. The relationship diagram shows how shipments and change history connect to those records.
+
+\begin{center}
+\begin{tabular}{@{}lcl@{}}
+\fbox{Prize or Location} & \(1 \longrightarrow 0\ldots *\) & \fbox{Inventory row} \\[0.4em]
+\fbox{Storage Location} & \(1 \longrightarrow 0\ldots *\) & \fbox{Shipment} \\[0.4em]
+\fbox{Shipment} & \(1 \longrightarrow 1\ldots *\) & \fbox{Shipment line} \\[0.4em]
+\fbox{Prize} & \(1 \longrightarrow 0\ldots *\) & \fbox{Shipment line} \\[0.4em]
+\fbox{Inventory row} & \(1 \longrightarrow 0\ldots *\) & \fbox{Inventory Change} \\[0.4em]
+\fbox{Shipment} & \(1 \longrightarrow 1\ldots *\) & \fbox{Receipt change entry}
+\end{tabular}
+\end{center}
+
+\subsection{Inventory Workflows}
+\noindent\textbf{Receive a shipment (CPIS-15)}
+\begin{center}
+\shortstack{Staff enter arrival date,\\storage location, and prizes}
+\(\rightarrow\)
+\shortstack{API validates the\\shipment and quantities}
+\(\rightarrow\)
+\shortstack{Save receipt, increase\\stock, write history}
+\end{center}
+
+\noindent\textbf{Transfer stock (CPIS-17)}
+\begin{center}
+\shortstack{Staff select a prize, both\\locations, and a quantity}
+\(\rightarrow\)
+\shortstack{API checks the\\source balance}
+\(\rightarrow\)
+\shortstack{Debit source, credit\\destination, write history}
+\end{center}
+
+\noindent\textbf{Confirm a physical count (CPIS-18).}
+Staff enter the counted quantity for one prize and location. The backend
+sets that balance and writes a count entry even when the quantity matches
+the previous value. The inventory overview gets the last confirmed count
+time from the most recent count entry. Shipment arrival dates and other
+operation timestamps are recorded separately.
+
+\newpage
+\section{User Interface}
+Staff open the inventory overview to check quantities by location. Each row shows the prize ID, prize name, prize category, location, location type, and quantity. Crane rows also show the crane category. Staff use the prize ID to identify the correct prize and read its quantity at each location.
+
+The inventory overview also shows the last confirmed count time for each prize and location, or indicates that a count has yet to be confirmed.
+
+\begin{description}
+ \item[Shipments] Staff record the arrival date, destination storage location, and prizes received. The shipment list shows saved receipts and the quantities on each receipt.
+\item[Transfers] Staff select a prize, source, destination, and quantity. The page shows the result and explains input errors, including insufficient stock.
+\item[Count and History] Staff enter a physical count and can review inventory changes by prize and location. The history shows the operation type, previous and new quantities, and when the operation was recorded.
+\end{description}
+
+\section*{Glossary}
+\addcontentsline{toc}{section}{Glossary}
+\begin{tabular}{@{}ll@{}}
+\hline
+Term & Meaning \\
+\hline
+API & Application Programming Interface \\
+CPIS & Crane/Plush Inventory System \\
+ID & Identifier \\
+SSD & Software Design Document \\
+\hline
+\end{tabular}
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begin{enumerate}
+\item CS 3338 Final Project assignment.
+\item CPIS Software Requirements Specification (SRS), Version 2.0.
+\end{enumerate}
+
+\end{document}
+
+

@@ -1,0 +1,56 @@
+
+\documentclass[titlepage]{article}
+
+% Packages
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{geometry}
+
+% Page layout
+\geometry{a4paper, margin=1in}
+
+% Title information
+\title{Crane/Plush Inventory System\\Software Design Document (SSD)}
+\author{Braun Carlson, Brian Bradshaw, Jackson Smith,\\
+Jose Barrera Hernandez, Steven Martinez}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+The Crane/Plush Inventory System (CPIS) helps arcade staff keep track of
+prizes in crane machines and storage. Staff can identify similar prizes by
+their unique IDs and check the recorded quantity at each location without
+having to inspect every machine.
+
+\section{Software Design}
+\subsection{System Architecture}
+Vite builds the React frontend, and NGINX serves it to the browser.
+The frontend requests inventory data from the Node.js backend through an
+Express API. The backend reads and writes prize, location, and quantity
+records in PostgreSQL 16. Docker Compose runs the frontend, backend,
+and database services together for local development.
+
+The test plan uses Jest to check application logic and Playwright to check
+browser workflows. TestRail tracks test cases and run results.
+
+\subsection{Inventory Data}
+\begin{description}
+  \item[Prize] Stores a unique prize ID, a name, and a category.
+  \item[Location] Stores a unique location ID, a name, and a type.
+  A location can be a crane or a storage area. Cranes also have a category.
+  \item[Inventory] Stores one quantity for each prize and location pair.
+  Quantities are whole numbers of zero or more.
+\end{description}
+
+\section{User Interface}
+Staff open the inventory overview to check quantities by location. Each
+row shows the prize ID, prize name, prize category, location, location type,
+and quantity. Crane rows also show the crane category. Staff use the prize
+ID to identify the correct prize and read its quantity at each location.
+
+\end{document}
+
+
