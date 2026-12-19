@@ -37,10 +37,18 @@ Open http://localhost:8080 and sign in with the administrator account the team s
 Stop with `docker compose down` (data is kept). `docker compose down -v` also deletes the data.
 
 ## Documents
+
+## Documents
+
 | Document | Location |
 |---|---|
-| Software Requirements Specification | `docs/Software_Requirement_Specification/` |
-| Software Design Document | `docs/Software_Design_Document/` |
-| Design Specification | `docs/Design_Spec/design_spec.tex` |
-| User Manual | `README.tex` |
-| Docker Compose | `docker-compose.yml` |
+| Software Design Document (SDD) | [SSD](docs/SSD/) |
+| Software Requirements Specification (SRS) | [SRS](docs/SRS/) |
+| User Manual | [README.tex](README.tex) |
+| Design Specification | [Design Spec](docs/Design_Spec/) |
+| Snapshot Objectives | [Snapshot Objectives](docs/Sanpshot_Objectives/) |
+| TestRail Documents | [TestRail Reports](docs/TestRail/) |
+| Workflow Diagram | [Workflow Diagram](docs/Workflow_Diagram/) |
+| Jira Project | [Jira Board](docs/Jira/jira-link.txt) |
+| Docker Compose | [docker-compose.yml](docker-compose.yml) |
+| Final Presentation | [YouTube Video](https://youtu.be/dFa28PcXNms) |
