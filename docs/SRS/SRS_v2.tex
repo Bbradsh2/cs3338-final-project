@@ -1,0 +1,90 @@
+\documentclass[titlepage]{article}
+
+% Packages
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{geometry}
+
+% Page layout
+\geometry{a4paper, margin=1in}
+
+% Title information
+\title{Crane/Plush Inventory System\\Software Requirements Specification (SRS)}
+\author{Braun Carlson, Brian Bradshaw, Jackson Smith,\\
+Jose Barrera Hernandez, Steven Martinez}
+\date{Version 2.0 \quad \textbar \quad Snapshot 2\\[0.4em]\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\section*{Version History}
+\addcontentsline{toc}{section}{Version History}
+\begin{tabular}{@{}lll@{}}
+\hline
+Version & Snapshot & Description \\
+\hline
+1.0 & 1 & Initial requirements for the core inventory system. \\
+2.0 & 2 & Shipment receiving, stock transfers, and count history. \\
+\hline
+\end{tabular}
+
+\section{Introduction}
+The Crane/Plush Inventory System (CPIS) helps arcade staff identify prizes and check how many are in each crane or storage location. 
+Snapshot 1 covers registering and updating prizes and cranes, recording stock quantities at existing locations, and viewing the recorded quantities.
+Snapshot 2 adds shipment receiving, transfers between locations, and physical count confirmation with inventory change history.
+
+\section{Functional Requirements}
+\subsection{Core Inventory}
+\begin{description}
+\item[REQ-01 Prize records] Staff shall be able to register, view, and update prize records. Each prize shall have a unique ID, a name, and a category. Prizes may share a name when their IDs are different.
+\item[REQ-02 Crane records] Staff shall be able to register, view, and update crane records. Each crane shall have a unique location ID, a name, and a crane category.
+\item[REQ-03 Stock quantities] Staff shall be able to record and update one quantity for each prize and location pair. Locations may be cranes or storage areas. Saving a quantity for one location shall affect only that location.
+\item[REQ-04 Validation] The system shall reject duplicate prize IDs, duplicate location IDs, and stock entries that reference an unknown prize or location. Stock quantities shall be whole numbers of zero or more. A rejected entry shall preserve the existing records.
+\end{description}
+
+\newpage
+\subsection{Shipment Tracking and Inventory Operations}
+\begin{description}
+\item[REQ-05 Receive shipments (CPIS-15)] Staff shall be able to save and view an incoming shipment with its arrival date, an existing storage location, and one or more existing prizes with received quantities. Each received quantity shall be a positive whole number. Saving a receipt shall increase the stock for each listed prize at that storage location by the received quantity.
+\item[REQ-06 Transfer stock (CPIS-17)] Staff shall be able to transfer a positive whole-number quantity of a prize between two different existing locations. A successful transfer shall subtract that quantity from the source and add it to the destination. The system shall reject transfers that exceed the source balance.
+\item[REQ-07 Confirm physical counts (CPIS-18)] Staff shall be able to enter a nonnegative whole-number count for an existing prize and location. The system shall save that quantity and record the confirmation timestamp, including when the count matches the stored quantity. The last confirmed count time shall reflect the most recent physical count confirmation.
+\item[REQ-08 View inventory history] Staff shall be able to view changes for a prize and location. Each successful receipt, transfer, and physical count confirmation shall show the operation type, previous and new quantities, and the timestamp recorded by the system.
+\item[REQ-09 Save operations together] The system shall save an operation, all affected balances, and its history together. If any part fails or the submission is rejected, it shall preserve the prior balances and history.
+\end{description}
+
+\newpage
+\section{External Interface Requirements}
+\subsection{User Interface}
+The system shall provide a browser-based inventory overview. Each row shall show the prize ID, prize name, prize category, location name, location type, and recorded quantity. Crane rows shall also show the crane category. Staff shall be able to select an existing prize and location when entering a quantity. When an entry is rejected, the interface shall explain what staff need to correct.
+Staff shall be able to enter shipment arrivals, transfer stock, confirm physical counts, and review the resulting history from the browser. The inventory overview shall display the last confirmed count time for each prize and location, and indicate when there is no confirmed count.
+
+\subsection{Software Interfaces}
+The React frontend shall use the Node.js and Express API to read and update inventory records. The backend shall store prize, location, and quantity records in PostgreSQL 16. Vite builds the frontend, NGINX serves it to the browser, and Docker Compose runs the services for local development. The API shall accept shipment, transfer, and count submissions and provide shipment records and inventory history to the frontend.
+
+\section{Legal and Ethical Considerations}
+Snapshot 2 adds shipment and inventory operation records. The team shall use sample inventory for demonstrations and testing and keep personal information and real business records out of shared project materials. The interface shall describe each quantity as a recorded count so staff can distinguish what the system stores from a current physical count.
+
+\section*{Glossary}
+\addcontentsline{toc}{section}{Glossary}
+\begin{tabular}{@{}ll@{}}
+\hline
+Term & Meaning \\
+\hline
+API & Application Programming Interface \\
+CPIS & Crane/Plush Inventory System \\
+ID & Identifier \\
+SRS & Software Requirements Specification \\
+\hline
+\end{tabular}
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begin{enumerate}
+\item CS 3338 Final Project assignment.
+\item CPIS Software Design Document (SSD), Version 2.0.
+\end{enumerate}
+
+\end{document}
