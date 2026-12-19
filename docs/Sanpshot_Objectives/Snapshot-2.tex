@@ -1,0 +1,225 @@
+
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{longtable}
+
+\onehalfspacing
+
+\title{\textbf{Crane / Plush Inventory System (CPIS)}\\
+Snapshot 2 Objectives\\
+\large Inventory Operations and Shipment Planning}
+\author{CS3338 -- Software Engineering}
+\date{Snapshot 2 -- Checkpoint 1}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+Snapshot 2 builds on the project foundation established in Snapshot 1.
+The objective of this checkpoint is to expand the CPIS project framework
+with the planning and documentation for inventory operations, shipment
+tracking, and transfers between storage locations.
+
+This snapshot defines the proposed feature scope, supporting tasks,
+design considerations, testing scenarios, and required documentation
+updates. It does not claim that these features have been fully
+implemented.
+
+\section{New Project Objective}
+
+\subsection{Inventory Operations and Shipment Planning}
+
+The new objective is to define how the proposed CPIS system will support
+inventory changes and the movement of plush inventory.
+
+The planned feature areas include:
+
+\begin{enumerate}
+    \item \textbf{Inventory Additions:} Define how new plush inventory
+    would be added to an existing storage location.
+    \item \textbf{Inventory Removals:} Define how inventory would be
+    removed while preventing quantities from falling below zero.
+    \item \textbf{Inventory Adjustments:} Establish requirements for
+    correcting inventory quantities.
+    \item \textbf{Shipment Tracking:} Define the information needed to
+    document incoming and outgoing shipments.
+    \item \textbf{Inventory Transfers:} Define how inventory would be
+    transferred between storage locations while maintaining accurate
+    quantity records.
+\end{enumerate}
+
+\section{Tasks and Planning}
+
+The following tasks are planned to support the new objective:
+
+\begin{enumerate}
+    \item Review Snapshot 1 requirements and identify the inventory
+    operations that need additional documentation.
+    \item Define requirements for adding, removing, and adjusting
+    inventory quantities.
+    \item Define shipment information and proposed shipment status
+    tracking.
+    \item Document the proposed inventory transfer process between
+    storage locations.
+    \item Identify validation rules, including insufficient inventory
+    and invalid quantity scenarios.
+    \item Update the System Requirements Specification (SRS).
+    \item Update the System Design Document (SDD).
+    \item Update the design specification and user manual.
+    \item Revise the system workflow to include inventory operations,
+    shipments, and transfers.
+    \item Prepare TestRail test cases and the Snapshot 2 documentation.
+\end{enumerate}
+
+Task assignments and progress should be maintained in the group's
+Jira project board. Individual assignees and completion status should
+reflect the actual project board.
+
+\section{TestRail Planning and Documentation}
+
+TestRail documentation for Snapshot 2 will describe test scenarios
+associated with the proposed inventory and shipment features.
+
+Planned test scenarios include:
+
+\begin{enumerate}
+    \item Verify the requirements for adding a valid inventory quantity.
+    \item Verify that an inventory removal cannot exceed the available
+    quantity.
+    \item Verify that inventory adjustments follow the defined
+    validation rules.
+    \item Verify that shipment records require the necessary information.
+    \item Verify that a proposed transfer identifies both the source
+    and destination storage locations.
+    \item Verify that a transfer cannot exceed the available source
+    inventory.
+    \item Verify that invalid or missing transfer information is
+    identified.
+\end{enumerate}
+
+TestRail should contain the applicable test cases and reports for this
+checkpoint. Test execution results must reflect actual testing.
+Planned test cases must not be represented as passed tests unless
+they have actually been executed successfully.
+
+\section{Dependency and Library Review}
+
+The project will continue using the technology foundation established
+in Snapshot 1.
+
+\begin{itemize}
+    \item React 18 with JavaScript and Vite 5.
+    \item Node.js 20 and Express.js 4.
+    \item PostgreSQL 16.
+    \item Node.js \texttt{pg} package for proposed database connectivity.
+    \item Docker and Docker Compose.
+    \item Git and GitHub for version control.
+\end{itemize}
+
+No additional dependencies or libraries are currently proposed for
+this checkpoint. Any future dependency required for shipment or
+inventory functionality must be evaluated, documented, and reflected
+in the applicable package files and project documentation.
+
+\section{Documentation Updates}
+
+\subsection{User Manual}
+
+The user manual will be updated to describe the proposed inventory
+operations, including:
+
+\begin{itemize}
+    \item Adding and removing inventory.
+    \item Adjusting recorded inventory quantities.
+    \item Understanding shipment information and statuses.
+    \item Transferring inventory between storage locations.
+    \item Understanding inventory validation requirements.
+\end{itemize}
+
+These descriptions document intended workflows rather than
+instructions for operating completed features.
+
+\subsection{Design Specification}
+
+The design specification will be updated with the proposed design
+for inventory operations, shipment records, and storage transfers.
+It will describe the expected information, relationships, inputs,
+outputs, and validation requirements for these feature areas.
+
+\subsection{System Design Document (SDD)}
+
+The SDD will be expanded to describe the proposed components and
+interactions associated with inventory updates, shipment tracking,
+and transfers. It will also document how these areas relate to the
+existing frontend, backend, and PostgreSQL database architecture.
+
+\subsection{System Requirements Specification (SRS)}
+
+The SRS will be updated with functional and validation requirements
+for inventory additions, removals, adjustments, shipment information,
+and inventory transfers. Requirements should be written so that
+future implementation and testing can be evaluated against them.
+
+\subsection{Workflow Update}
+
+The project workflow will be revised to include the proposed process:
+
+\begin{enumerate}
+    \item Identify the inventory operation.
+    \item Select the relevant plush inventory record and storage location.
+    \item Enter the proposed quantity or shipment information.
+    \item Validate the information and available inventory.
+    \item Record the proposed inventory change or transfer.
+    \item Review the resulting inventory information.
+\end{enumerate}
+
+The shipment workflow will additionally document the proposed
+recording and tracking of incoming and outgoing shipments.
+
+\section{Snapshot 2 Scope}
+
+Snapshot 2 expands the project plan beyond the core inventory
+foundation. Its scope is the requirements, design, task planning,
+workflow documentation, and testing documentation for inventory
+operations and shipment planning.
+
+The scope does not claim that a working shipment or inventory
+transaction system has been completed.
+
+\section{Success Criteria}
+
+Snapshot 2 will be considered documented when:
+
+\begin{itemize}
+    \item The new inventory operations and shipment objective is defined.
+    \item Supporting tasks are documented in the project plan.
+    \item TestRail test cases and applicable reports are prepared.
+    \item Dependencies and libraries have been reviewed.
+    \item The user manual and design specification reflect the new scope.
+    \item The SDD and SRS include the new requirements and design details.
+    \item The system workflow reflects the proposed processes.
+\end{itemize}
+
+\section{Transition to Snapshot 3}
+
+The next checkpoint will expand the CPIS project framework with
+user account management, authentication, role-based permissions,
+and activity tracking. These areas will be documented through new
+objectives, tasks, requirements, design updates, workflow updates,
+and TestRail planning.
+
+\section{Version History}
+
+\begin{longtable}{|p{2cm}|p{3cm}|p{8cm}|}
+\hline
+\textbf{Version} & \textbf{Date} & \textbf{Description} \\
+\hline
+1.0 & December 18, 2026 & Initial Snapshot 2 objectives document. \\
+\hline
+\end{longtable}
+
+\end{document}

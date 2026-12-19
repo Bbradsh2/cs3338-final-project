@@ -1,0 +1,347 @@
+
+\documentclass[12pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{array}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\onehalfspacing
+
+\begin{document}
+
+% ---------------- COVER PAGE ----------------
+
+\begin{titlepage}
+    \centering
+
+    \vspace*{2cm}
+
+    {\Huge \textbf{Crane / Plush Inventory System}}\\[0.5cm]
+    {\Large CPIS}\\[1.5cm]
+
+    {\LARGE \textbf{Snapshot 1 Objectives}}\\[1cm]
+
+    {\large Core Inventory System Foundation}\\[2cm]
+
+    \textbf{Course:} CS3338 -- Software Engineering\\[0.3cm]
+    \textbf{Project Repository:}
+    
+    \url{https://github.com/BraunCarlson/CS3338-Final-Project}
+
+    \vfill
+
+    \textbf{Snapshot Period:}\\
+    January 1 -- March 1
+
+    \vspace{1cm}
+
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ---------------- INTRODUCTION ----------------
+
+\section{Introduction}
+
+The purpose of Snapshot 1 is to establish the foundation
+of the Crane / Plush Inventory System (CPIS). This
+snapshot focuses on project planning, requirements,
+system architecture, and the initial development of
+the core inventory management functionality.
+
+The primary goal is to create a structured foundation
+that supports the future development of additional
+inventory operations, shipment tracking, user
+management, and system security.
+
+\section{Primary Objectives}
+
+\subsection{Project Requirements and Scope}
+
+Define the initial requirements and scope of the CPIS
+project. Identify the primary system functionality,
+intended users, and technical requirements needed
+to guide development.
+
+Tasks include:
+\begin{itemize}
+    \item Identify the purpose and goals of the system.
+    \item Define the initial functional requirements.
+    \item Identify non-functional requirements.
+    \item Establish the initial project scope.
+    \item Identify the system's intended users.
+\end{itemize}
+
+\subsection{System Architecture and Technical Environment}
+
+Establish the technical architecture and development
+environment that will support the application.
+
+The planned technology stack includes:
+
+\begin{itemize}
+    \item React and TypeScript for the frontend.
+    \item Tailwind CSS for interface styling.
+    \item Node.js and Express for backend development.
+    \item PostgreSQL for database management.
+    \item Prisma as the database ORM.
+    \item Docker and Docker Compose for containerization.
+    \item Git and GitHub for version control.
+\end{itemize}
+
+The architecture should provide a foundation for
+communication between the frontend, backend, and
+database.
+
+\subsection{Prize Management}
+
+Establish the initial prize management functionality.
+
+The system should support:
+
+\begin{itemize}
+    \item Registering new prizes.
+    \item Viewing existing prize records.
+    \item Updating prize information.
+    \item Managing prize identifiers.
+    \item Preventing duplicate prize identifiers.
+\end{itemize}
+
+\subsection{Crane Management}
+
+Establish the functionality needed to register and
+manage crane machines.
+
+The system should support:
+
+\begin{itemize}
+    \item Registering crane machines.
+    \item Viewing existing crane records.
+    \item Updating crane information.
+    \item Managing unique crane identifiers.
+    \item Preventing duplicate crane identifiers.
+\end{itemize}
+
+\subsection{Storage and Inventory Management}
+
+Establish the initial inventory tracking functionality
+for prizes and their storage locations.
+
+The system should support:
+
+\begin{itemize}
+    \item Managing storage locations.
+    \item Tracking inventory quantities.
+    \item Associating inventory with appropriate locations.
+    \item Updating inventory quantities.
+    \item Preventing negative inventory quantities.
+\end{itemize}
+
+% ---------------- SPRINT PLAN ----------------
+
+\section{Sprint Objectives}
+
+Snapshot 1 is organized into two development sprints.
+
+\subsection{Sprint 1 -- SFPM}
+
+\textbf{Period: January 1 -- February 1}
+
+The objective of Sprint 1 is to establish the project
+requirements and technical architecture while
+implementing the initial prize management functionality.
+
+Planned Jira issues:
+
+\begin{itemize}
+    \item CPIS-5: Define System Requirements and Scope.
+    \item CPIS-6: Design System Architecture and
+    Technical Environment.
+    \item CPIS-7: Register and Manage Prizes.
+    \item CPIS-10: Duplicate Prize Identifier Accepted.
+\end{itemize}
+
+Expected outcomes:
+\begin{itemize}
+    \item Initial project requirements are established.
+    \item The technical architecture is defined.
+    \item The development environment is planned.
+    \item Initial prize management functionality is developed.
+    \item Duplicate prize identifier handling is addressed.
+\end{itemize}
+
+\subsection{Sprint 2 -- CIM}
+
+\textbf{Period: February 1 -- March 1}
+
+The objective of Sprint 2 is to expand the core inventory
+system by implementing crane management and storage
+and inventory tracking functionality.
+
+Planned Jira issues:
+
+\begin{itemize}
+    \item CPIS-8: Register and Manage Crane Machines.
+    \item CPIS-9: Manage Storage and Inventory Quantities.
+    \item CPIS-11: Duplicate Crane Identifier Accepted.
+    \item CPIS-12: Negative Inventory Quantity Accepted.
+\end{itemize}
+
+Expected outcomes:
+\begin{itemize}
+    \item Crane management functionality is developed.
+    \item Storage and inventory tracking are established.
+    \item Duplicate crane identifiers are addressed.
+    \item Negative inventory quantities are prevented.
+    \item Core inventory functionality is prepared for
+    future expansion.
+\end{itemize}
+
+% ---------------- TESTING ----------------
+
+\section{Testing and Validation}
+
+Testing during Snapshot 1 will focus on validating
+the core inventory functionality and identifying
+potential weaknesses.
+
+The initial potential bug scenarios include:
+
+\begin{enumerate}
+    \item CPIS-10: The system accepts duplicate
+    prize identifiers.
+    \item CPIS-11: The system accepts duplicate
+    crane identifiers.
+    \item CPIS-12: The system accepts negative
+    inventory quantities.
+\end{enumerate}
+
+These scenarios will be considered during
+implementation and validation. Test cases and
+formal TestRail reporting will be expanded in
+later snapshots as required by the project.
+
+% ---------------- SCOPE ----------------
+
+\section{Snapshot 1 Scope}
+
+Snapshot 1 focuses on the foundational inventory
+management capabilities.
+
+The following functionality is included:
+
+\begin{itemize}
+    \item Initial system requirements and architecture.
+    \item Prize registration and management.
+    \item Crane registration and management.
+    \item Storage and inventory quantity tracking.
+    \item Initial input validation.
+\end{itemize}
+
+The following functionality is reserved for future
+snapshots:
+
+\begin{itemize}
+    \item Shipment tracking and inventory transfers.
+    \item Advanced inventory adjustment tracking.
+    \item User authentication and account management.
+    \item Role-based access permissions.
+    \item System activity logging.
+\end{itemize}
+
+% ---------------- SUCCESS CRITERIA ----------------
+
+\section{Success Criteria}
+
+Snapshot 1 will be considered successful when:
+
+\begin{enumerate}
+    \item Initial project requirements and scope are
+    documented.
+    \item The system architecture and technology stack
+    are established.
+    \item Prize management functionality is developed.
+    \item Crane management functionality is developed.
+    \item Storage and inventory tracking functionality
+    is established.
+    \item Initial validation weaknesses are addressed.
+    \item Jira tasks and sprint objectives are
+    documented and tracked.
+    \item Required project documentation is maintained
+    in the GitHub repository.
+\end{enumerate}
+
+% ---------------- FUTURE DEVELOPMENT ----------------
+
+\section{Transition to Snapshot 2}
+
+Upon completion of Snapshot 1, the project will have
+an established technical foundation and core inventory
+management capabilities.
+
+Snapshot 2 will build upon this foundation by
+introducing inventory operations, shipment tracking,
+and transfers between storage locations.
+
+These additions will expand CPIS from a foundational
+inventory management application into a more complete
+inventory operations system.
+
+% ---------------- VERSION HISTORY ----------------
+
+\section{Document Version History}
+
+\begin{center}
+\begin{tabular}{|c|c|p{8cm}|}
+\hline
+\textbf{Version} & \textbf{Date} & \textbf{Description} \\
+\hline
+1.0 & December 18, 2026 &
+Initial Snapshot 1 objectives document. \\
+\hline
+\end{tabular}
+\end{center}
+
+\end{document}
+
+\section{Technology Stack}
+
+The proposed CPIS framework uses the following technologies to define
+the application's development environment and overall architecture:
+
+\begin{itemize}
+    \item \textbf{Frontend:} React 18 with JavaScript, using Vite as
+    the frontend development and build tool.
+
+    \item \textbf{Backend:} Node.js 20 and Express.js 4 to define
+    the planned server-side API.
+
+    \item \textbf{Database:} PostgreSQL 16 as the planned relational
+    database management system.
+
+    \item \textbf{Database Connectivity:} The Node.js \texttt{pg}
+    package for the planned connection between the backend and
+    PostgreSQL database.
+
+    \item \textbf{Containerization:} Docker and Docker Compose to
+    define and organize the frontend, backend, and database
+    development environments.
+
+    \item \textbf{Version Control:} Git and GitHub for source
+    control, project documentation, and team collaboration.
+\end{itemize}
+
+These technologies establish the proposed technical foundation
+for CPIS. The purpose of this snapshot is to document the framework,
+architecture, and development plan; it does not claim that the
+application's functional features have been fully implemented.
